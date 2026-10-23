@@ -9,19 +9,14 @@ import org.junit.jupiter.api.Test;
 import com.smartfood.domain.exception.AuthenticationException;
 import com.smartfood.domain.user.Role;
 import com.smartfood.domain.user.User;
-import com.smartfood.persistence.memory.InMemoryUserRepository;
+import com.smartfood.support.TestFixtures;
 
 class AuthServiceTest {
     private AuthService auth;
 
     @BeforeEach
     void setUp() {
-        InMemoryUserRepository users = new InMemoryUserRepository();
-
-        users.save(new User("c1", "alice", "secret", Role.CUSTOMER));
-        users.save(new User("mgr1", "bob", "manager", Role.MANAGER));
-
-        auth = new AuthService(users);
+        auth = new AuthService(new TestFixtures().users);
     }
 
     @Test
@@ -39,19 +34,19 @@ class AuthServiceTest {
 
     @Test
     void invalidPasswordReturnsError() {
-        AuthenticationException ex = assertThrows(
-                AuthenticationException.class,
+        AuthenticationException ex = assertThrows(AuthenticationException.class,
                 () -> auth.login("alice", "wrong"));
-
         assertEquals("Invalid username or password", ex.getMessage());
     }
 
     @Test
     void unknownUserReturnsError() {
-        AuthenticationException ex = assertThrows(
-                AuthenticationException.class,
+        AuthenticationException ex = assertThrows(AuthenticationException.class,
                 () -> auth.login("nobody", "secret"));
-
         assertEquals("Invalid username or password", ex.getMessage());
+    }
+    @Test
+    void emptyPasswordReturnsError() {
+        assertThrows(AuthenticationException.class, () -> auth.login("alice", ""));
     }
 }

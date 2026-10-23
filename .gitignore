@@ -1,2 +1,12 @@
-/target/
-/bin/
+target/
+.tools/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.class
+*.log
+.DS_Store
+sonar-report/

@@ -36,23 +36,8 @@ mvn -q exec:java -Dexec.mainClass=com.smartfood.presentation.SmartFoodApplicatio
 
 Or run `SmartFoodApplication` from Eclipse.
 
-## CI/CD and quality
-
-- GitHub Actions workflow: `.github/workflows/ci.yml` (JDK 11, `mvn verify`, JaCoCo artifact)
-- SonarQube: `sonar-project.properties` + `sonar-maven-plugin`  
-  Configure repository secrets `SONAR_TOKEN` and `SONAR_HOST_URL` to enable the Sonar job.
-
-```bash
-mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<token>
-```
-
 ## Documentation
 
 - Javadoc: class `com.smartfood.domain.order.Order` is fully documented (type, fields, methods)
 - UML class diagram: [docs/uml-class-diagram.md](docs/uml-class-diagram.md)
 
-Generate Javadoc:
-
-```bash
-mvn javadoc:javadoc
-```
