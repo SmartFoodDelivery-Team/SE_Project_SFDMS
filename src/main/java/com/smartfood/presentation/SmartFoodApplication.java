@@ -13,8 +13,10 @@ import com.smartfood.application.PaymentService;
 import com.smartfood.application.notification.CompositeNotificationService;
 import com.smartfood.application.notification.ConsoleEmailSender;
 import com.smartfood.application.notification.EmailNotificationService;
+import com.smartfood.application.notification.EmailSender;
 import com.smartfood.application.notification.LoggingNotificationService;
 import com.smartfood.application.notification.NotificationService;
+import com.smartfood.application.notification.SmtpEmailSender;
 import com.smartfood.application.payment.CashPaymentGateway;
 import com.smartfood.application.pricing.DeliveryCostCalculator;
 import com.smartfood.application.strategy.assignment.NearestDriverStrategy;
@@ -55,7 +57,7 @@ public final class SmartFoodApplication {
         pizzaPlace.addMenuItem(new MenuItem("m2", "Sold Out Special", new BigDecimal("22.00"), false));
         restaurants.save(pizzaPlace);
 
-        Customer customer = new Customer("c1", "alice", "secret", "Alice", "alice@example.com", nearby);
+        Customer customer = new Customer("c1", "alice", "secret", "Alice", demoEmail(), nearby);
         Manager manager = new Manager("mgr1", "bob", "secret", "r1");
         users.save(customer);
         users.save(manager);
@@ -65,7 +67,7 @@ public final class SmartFoodApplication {
         CatalogService catalog = new CatalogService(restaurants);
         NotificationService notifications = new CompositeNotificationService(
                 new LoggingNotificationService(),
-                new EmailNotificationService(users, new ConsoleEmailSender()));
+                new EmailNotificationService(users, createEmailSender()));
         OrderService orderService = new OrderService(users, restaurants, orders, new SystemClockService(),
                 notifications, new DeliveryCostCalculator(), new OrderFactory(), new NormalPricingStrategy());
         DeliveryAssignmentService assignment = new DeliveryAssignmentService(orders, drivers, notifications,
@@ -92,5 +94,17 @@ public final class SmartFoodApplication {
 
         Payment payment = payments.processCashPayment(order.getId(), order.getTotal());
         System.out.println("Payment " + payment.getStatus() + " amount=" + payment.getAmount());
+    }
+
+    /** Recipient used by the demo; override with the SFDMS_DEMO_EMAIL environment variable. */
+    private static String demoEmail() {
+        String email = System.getenv("SFDMS_DEMO_EMAIL");
+        return email == null || email.trim().isEmpty() ? "alice@example.com" : email.trim();
+    }
+
+    /** Real SMTP delivery when SMTP_HOST is configured, otherwise a console simulation. */
+    private static EmailSender createEmailSender() {
+        SmtpEmailSender smtp = SmtpEmailSender.fromEnvironment();
+        return smtp != null ? smtp : new ConsoleEmailSender();
     }
 }
