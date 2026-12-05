@@ -16,6 +16,9 @@
     <junit.jupiter.version>5.10.2</junit.jupiter.version>
     <mockito.version>4.11.0</mockito.version>
     <jacoco.version>0.8.13</jacoco.version>
+<sonar.organization>smartfooddelivery-team</sonar.organization>
+<sonar.projectKey>SmartFoodDelivery-Team_SE_Project_SFDMS</sonar.projectKey>
+<sonar.host.url>https://sonarcloud.io</sonar.host.url>
   </properties>
 
   <dependencies>
