@@ -45,8 +45,7 @@ class EmailNotificationServiceTest {
 
         verify(sender, never()).send(anyString(), anyString(), anyString());
     }
-
-    @Test
+	  @Test
     void doesNotThrowWhenTransportFails() {
         Customer customer = mock(Customer.class);
         when(customer.getEmail()).thenReturn("alice@example.com");
@@ -54,6 +53,8 @@ class EmailNotificationServiceTest {
         org.mockito.Mockito.doThrow(new RuntimeException("smtp down"))
                 .when(sender).send(anyString(), anyString(), anyString());
 
-        service.notifyCustomer("c1", "msg");
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> service.notifyCustomer("c1", "msg"));
+        org.mockito.Mockito.verify(sender).send(anyString(), anyString(), anyString());
     }
+
 }
