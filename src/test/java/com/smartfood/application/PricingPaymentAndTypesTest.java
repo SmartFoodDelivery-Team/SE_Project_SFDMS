@@ -173,7 +173,11 @@ class PricingPaymentAndTypesTest {
         OrderRequest request = new OrderRequest("c1", "r1", fixtures.nearbyAddress, OrderType.SCHEDULED,
                 LocalDateTime.of(2026, 1, 1, 9, 0));
         request.addItem("m1", 1);
-        orderService.placeOrder(request);
+
+        Order order = orderService.placeOrder(request);
+
+        assertEquals(OrderType.SCHEDULED, order.getType());
+        org.mockito.Mockito.verify(clock, org.mockito.Mockito.atLeastOnce()).now();
     }
 
     private Order placeStandard() {

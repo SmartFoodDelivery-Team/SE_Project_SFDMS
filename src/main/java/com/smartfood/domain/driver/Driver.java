@@ -4,6 +4,7 @@ import com.smartfood.domain.common.Address;
 import com.smartfood.domain.order.Order;
 
 public abstract class Driver {
+    private static final double MINUTES_PER_HOUR = 60.0;
     private final String id;
     private final String name;
     private DriverStatus status;
@@ -35,7 +36,7 @@ public abstract class Driver {
     }
 
     public double estimatedMinutes(double distanceKm) {
-        return (distanceKm / speedKmh) * 60.0;
+        return (distanceKm / speedKmh) * MINUTES_PER_HOUR;
     }
 
     public String getId() {

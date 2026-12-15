@@ -58,34 +58,51 @@ public class OrderService {
     public Order placeOrder(OrderRequest request) {
         Customer customer = requireCustomer(request.getCustomerId());
         Restaurant restaurant = requireRestaurant(request.getRestaurantId());
+        Address address = request.getDeliveryAddress();
+        validateDeliveryPolicies(restaurant, address);
+        List<OrderItem> items = buildItems(restaurant, request);
+        BigDecimal subtotal = calculateSubtotal(items);
+        requireMinimumOrderValue(restaurant, subtotal);
+        Order order = orderFactory.create(request.getOrderType(), customer, restaurant, items, address,
+                clockService.now(), request.getScheduledFor());
+        order.validateTypeSpecificRules(clockService);
+        applyPricing(order, restaurant, address, subtotal);
+        attachObservers(order);
+        orderRepository.save(order);
+        return order;
+    }
+
+    private void validateDeliveryPolicies(Restaurant restaurant, Address address) {
         if (!restaurant.isOpen()) {
             throw new DeliveryPolicyException("Restaurant is currently closed");
         }
-        Address address = request.getDeliveryAddress();
         if (address == null || !address.isValid()) {
             throw new DeliveryPolicyException("Invalid delivery address");
         }
         if (!restaurant.getDeliveryZone().covers(address)) {
             throw new DeliveryPolicyException("Restaurant is outside the delivery zone");
         }
-        List<OrderItem> items = buildItems(restaurant, request);
+    }
+
+    private BigDecimal calculateSubtotal(List<OrderItem> items) {
         BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderItem item : items) {
             subtotal = subtotal.add(item.lineTotal());
         }
+        return subtotal;
+    }
+
+    private void requireMinimumOrderValue(Restaurant restaurant, BigDecimal subtotal) {
         if (subtotal.compareTo(restaurant.getMinimumOrderValue()) < 0) {
             throw new DeliveryPolicyException("Order is below the minimum order value");
         }
-        Order order = orderFactory.create(request.getOrderType(), customer, restaurant, items, address,
-                clockService.now(), request.getScheduledFor());
-        order.validateTypeSpecificRules(clockService);
+    }
+
+    private void applyPricing(Order order, Restaurant restaurant, Address address, BigDecimal subtotal) {
         double distance = GeoUtils.distanceKm(restaurant.getAddress(), address);
         BigDecimal deliveryFee = deliveryCostCalculator.calculate(distance);
         BigDecimal total = pricingStrategy.price(subtotal, deliveryFee, order.typeSpecificSurcharge());
         order.applyTotals(subtotal, deliveryFee, total);
-        attachObservers(order);
-        orderRepository.save(order);
-        return order;
     }
 
     public Order cancelOrder(String orderId) {

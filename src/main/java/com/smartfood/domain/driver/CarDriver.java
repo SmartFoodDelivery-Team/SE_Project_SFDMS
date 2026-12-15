@@ -6,9 +6,10 @@ import com.smartfood.domain.order.OrderItem;
 
 public class CarDriver extends Driver {
     public static final int LARGE_ORDER_ITEM_THRESHOLD = 8;
+    public static final double SPEED_KMH = 35.0;
 
     public CarDriver(String id, String name, Address currentLocation) {
-        super(id, name, currentLocation, 35.0);
+        super(id, name, currentLocation, SPEED_KMH);
     }
 
     @Override
