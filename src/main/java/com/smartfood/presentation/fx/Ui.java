@@ -95,7 +95,12 @@ public final class Ui {
     }
 
     public static String placeLabel(String value) {
+<<<<<<< Updated upstream
         String slug = value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+=======
+        String slug = value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("(^_)|(_$)", "");
+>>>>>>> Stashed changes
         String key = "place." + slug;
         String localized = I18n.t(key);
         return key.equals(localized) ? value : localized;

@@ -8,6 +8,10 @@ import javax.crypto.spec.PBEKeySpec;
 
 public class User {
     private static final int PASSWORD_ITERATIONS = 600_000;
+<<<<<<< Updated upstream
+=======
+    private static final SecureRandom PASSWORD_RANDOM = new SecureRandom();
+>>>>>>> Stashed changes
 
     private final String id;
     private final String username;
@@ -57,7 +61,11 @@ public class User {
             throw new IllegalArgumentException("Password is required");
         }
         byte[] salt = new byte[16];
+<<<<<<< Updated upstream
         new SecureRandom().nextBytes(salt);
+=======
+        PASSWORD_RANDOM.nextBytes(salt);
+>>>>>>> Stashed changes
         PBEKeySpec spec = new PBEKeySpec(value.toCharArray(), salt, PASSWORD_ITERATIONS, 256);
         try {
             byte[] hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
