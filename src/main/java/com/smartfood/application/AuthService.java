@@ -40,11 +40,7 @@ public class AuthService {
             throw new AuthenticationException("E-mail is required");
         }
         String normalizedEmail = email.trim();
-<<<<<<< Updated upstream
-        if (!normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-=======
         if (!isValidEmail(normalizedEmail)) {
->>>>>>> Stashed changes
             throw new AuthenticationException("Enter a valid e-mail address");
         }
         Customer customer = new Customer(UUID.randomUUID().toString(), username.trim(), User.hashPassword(password),
@@ -56,8 +52,6 @@ public class AuthService {
     private static boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
     }
-<<<<<<< Updated upstream
-=======
 
     private static boolean isValidEmail(String value) {
         int at = value.indexOf('@');
@@ -65,5 +59,4 @@ public class AuthService {
         return at > 0 && at == value.lastIndexOf('@') && lastDot > at + 1 && lastDot < value.length() - 1
                 && value.chars().noneMatch(Character::isWhitespace);
     }
->>>>>>> Stashed changes
 }

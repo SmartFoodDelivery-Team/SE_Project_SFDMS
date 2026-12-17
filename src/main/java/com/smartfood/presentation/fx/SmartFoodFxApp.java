@@ -77,11 +77,7 @@ public class SmartFoodFxApp extends Application {
         }
         Pos toastPos = arabic ? Pos.TOP_LEFT : Pos.TOP_RIGHT;
         toasts.setAlignment(toastPos);
-<<<<<<< Updated upstream
-        toasts.setPadding(arabic ? new Insets(76, 24, 24, 24) : new Insets(76, 24, 24, 24));
-=======
         toasts.setPadding(new Insets(76, 24, 24, 24));
->>>>>>> Stashed changes
         StackPane.setAlignment(toasts, toastPos);
         stage.setTitle(I18n.t("app.title"));
     }
