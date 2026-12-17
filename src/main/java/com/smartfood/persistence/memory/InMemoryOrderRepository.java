@@ -1,5 +1,7 @@
 package com.smartfood.persistence.memory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.smartfood.domain.order.Order;
@@ -16,5 +18,10 @@ public class InMemoryOrderRepository implements OrderRepository {
     @Override
     public Order findById(String id) {
         return byId.get(id);
+    }
+
+    @Override
+    public List<Order> findAll() {
+        return new ArrayList<Order>(byId.values());
     }
 }
