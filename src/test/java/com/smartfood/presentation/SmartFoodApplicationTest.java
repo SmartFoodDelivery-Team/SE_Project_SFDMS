@@ -8,4 +8,4 @@ class SmartFoodApplicationTest {
     void demoRunsWithoutErrors() {
         assertDoesNotThrow(() -> SmartFoodApplication.main(new String[0]));
     }
-}
+}
