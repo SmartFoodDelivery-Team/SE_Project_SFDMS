@@ -822,8 +822,16 @@ public final class AppContext {
 
     private void loadSavedOrders() {
         Properties data = snapshotStore.load();
-        if (data != null) {
+        if (data == null) {
+            return;
+        }
+        try {
             restoreSavedData(data);
+        } catch (RuntimeException e) {
+            // A damaged snapshot must not stop the application from starting. Persistence is switched off
+            // for this session so the damaged file is not overwritten with a partially restored state.
+            System.err.println("Saved data could not be restored and was ignored: " + e.getMessage());
+            snapshotStore = null;
         }
     }
 
@@ -889,15 +897,19 @@ public final class AppContext {
             else order = new StandardOrder(data.getProperty(p + "id"), customer, restaurant, items, address, created);
             order.applyTotals(new BigDecimal(data.getProperty(p + "subtotal")), new BigDecimal(data.getProperty(p + "delivery")), new BigDecimal(data.getProperty(p + "total")));
             OrderStatus status = OrderStatus.valueOf(data.getProperty(p + "status"));
+            Driver driver = findDriver(data.getProperty(p + "driver", ""));
+            if (driver != null) {
+                // The courier must be assigned while the order is still modifiable (PENDING). Delivered or
+                // cancelled orders reject assignDriver(), so this has to happen before the status is restored.
+                order.assignDriver(driver);
+            }
             if (status == OrderStatus.CANCELLED) order.cancel();
             else for (OrderStatus step : OrderStatus.values()) {
                 if (step == OrderStatus.CANCELLED) continue;
                 if (OrderStatusMachine.isAllowed(order.getStatus(), step)) order.transitionTo(step);
                 if (order.getStatus() == status) break;
             }
-            Driver driver = findDriver(data.getProperty(p + "driver", ""));
             if (driver != null) {
-                order.assignDriver(driver);
                 if (status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED) driver.markAvailable();
                 else driver.markBusy();
             }
